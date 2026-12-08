@@ -221,6 +221,7 @@ export function CropsCard({
   onAdd,
   onReset,
   onPick,
+  busy,
   onSuggest,
 }: {
   title: string;
@@ -237,6 +238,8 @@ export function CropsCard({
   onAdd: (cropId: string) => void;
   onReset: () => void;
   onPick: (row: AdjustRow) => void;
+  /** A suggestion is being made. */
+  busy?: boolean;
   onSuggest: () => void;
 }) {
   const taken = new Set(rows.map((r) => r.cropId));
@@ -274,8 +277,8 @@ export function CropsCard({
 
       {changes > 0 && (
         <div style={{ padding: '10px 14px 14px', borderTop: '1px solid var(--color-divider)' }}>
-          <button type="button" className="btn btn-primary" onClick={onSuggest} style={{ width: '100%', justifyContent: 'center' }}>
-            Suggest for {scoped ? title : 'the garden'} · {changes} {changes === 1 ? 'change' : 'changes'}
+          <button type="button" className="btn btn-primary" onClick={onSuggest} disabled={busy} style={{ width: '100%', justifyContent: 'center', opacity: busy ? 0.7 : 1 }}>
+            {busy ? 'Planning…' : `Suggest for ${scoped ? title : 'the garden'} · ${changes} ${changes === 1 ? 'change' : 'changes'}`}
           </button>
         </div>
       )}

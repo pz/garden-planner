@@ -69,9 +69,15 @@ export function checkInvariants(s: Pick<LoadedScenario, 'plan' | 'spec'>, p: Pro
 
   // Fixed and locked plants are untouched: every plant that was there and is not in a patch the commands remove or move is identical.
   const touched = new Set<string>();
+  const groupOf = (plantId: string) => s.plan.plants.find((x) => x.id === plantId)?.groupId;
   for (const c of p.commands) {
     if (c.type === 'removePatch' || c.type === 'movePatch') touched.add(c.groupId);
-    else if (c.type !== 'addPatch') problems.push(`unexpected ${c.type} command`);
+    else if (c.type === 'removePlant') {
+      const g = groupOf(c.id);
+      if (g !== undefined) touched.add(g);
+    } else if (c.type === 'addPlant') {
+      if (c.groupId !== undefined) touched.add(c.groupId);
+    } else if (c.type !== 'addPatch') problems.push(`unexpected ${c.type} command`);
   }
   for (const g of new Set(s.plan.plants.map((x) => x.groupId))) {
     if (touched.has(g)) continue;

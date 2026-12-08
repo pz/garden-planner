@@ -22,6 +22,8 @@ export interface Block {
   rows: number;
   /** `new`, or an existing patch being kept or moved. */
   source: 'new' | { groupId: string };
+  /** The variety every plant of an existing patch has, carried to whatever replaces it. Never set on a new block. */
+  variety?: string;
 }
 
 /** The fewest plants in a block of a crop normally grown in patches (such as lettuce): a patch of one or two reads as a stray. */
@@ -87,13 +89,16 @@ function lines(xs: number[]): number[] {
 /**
  * The block an existing patch is, if it is one: all its plants in one bed and crop, forming a
  * full `columns × rows` grid at the crop's spacing (within `GRID_TOLERANCE_IN`). Null otherwise
- * (an L, a gap, a different spacing, mixed crops): the solver treats such a patch as fixed.
- * The block's source is the patch's groupId.
+ * (an L, a gap, a different spacing, mixed crops, or mixed varieties, which a grid could not
+ * give back to the right plants): the solver treats such a patch as fixed. The block's source is
+ * the patch's groupId, and its variety (if the plants share one) goes with it.
  */
 export function asBlock(plants: PlantInstance[]): Block | null {
   if (plants.length === 0) return null;
   const { bedId, cropId, groupId } = plants[0];
   if (plants.some((p) => p.bedId !== bedId || p.cropId !== cropId || p.groupId !== groupId)) return null;
+  const variety = plants[0].variety;
+  if (plants.some((p) => p.variety !== variety)) return null;
   const s = getCrop(cropId).spacingIn;
   const xs = lines(plants.map((p) => p.x));
   const ys = lines(plants.map((p) => p.y));
@@ -105,7 +110,7 @@ export function asBlock(plants: PlantInstance[]): Block | null {
   const seen = new Set<number>();
   for (const p of plants) seen.add(cell(xs, p.x) * ys.length + cell(ys, p.y));
   if (seen.size !== plants.length) return null;
-  return { bedId, cropId, origin: { x: xs[0], y: ys[0] }, axis: 'x', columns: xs.length, rows: ys.length, source: { groupId } };
+  return { bedId, cropId, origin: { x: xs[0], y: ys[0] }, axis: 'x', columns: xs.length, rows: ys.length, source: { groupId }, ...(variety !== undefined ? { variety } : {}) };
 }
 
 /** The smallest shape a block of a crop may have: plants along each side and in all. */

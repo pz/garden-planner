@@ -168,7 +168,9 @@ export function parseSpec(raw: unknown, plan: GardenPlan): ParsedSpec {
   if (raw.demands === undefined) bad('/demands', 'is required');
   else if (!Array.isArray(raw.demands)) bad('/demands', 'must be an array of demands');
   else {
-    if (raw.demands.length === 0) bad('/demands', 'must have at least one demand');
+    // A spec may ask for nothing to be planted if it asks for something to be taken out (`exclude`).
+    const excludes = Array.isArray(raw.exclude) && raw.exclude.length > 0;
+    if (raw.demands.length === 0 && !excludes) bad('/demands', 'must have at least one demand (or something in /exclude to take out)');
     const seen = new Set<string>();
     raw.demands.forEach((d, i) => {
       const at = `/demands/${i}`;

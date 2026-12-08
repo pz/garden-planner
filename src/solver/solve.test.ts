@@ -196,3 +196,14 @@ describe('placement quality', () => {
     expect(p.introducedWarnings).toEqual([]);
   });
 });
+
+describe('a spec with nothing to plant', () => {
+  it('takes the excluded crop out and plants nothing', () => {
+    const plan = planOf([bed('b', 96, 48)], [plant('t1', 'b', 'tomato', 20, 20, 'T'), plant('t2', 'b', 'tomato', 44, 20, 'T'), plant('k', 'b', 'kale', 80, 30)]);
+    const p = solve(plan, { mode: 'adjust', exclude: ['tomato'], demands: [] }, opts);
+    expect(p.hardViolations).toEqual([]);
+    expect(p.commands).toEqual([{ type: 'removePatch', groupId: 'T' }]);
+    expect(p.plan.plants.map((q) => q.id)).toEqual(['k']);
+    expect(p.crops).toEqual([]);
+  });
+});

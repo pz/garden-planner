@@ -111,3 +111,22 @@ describe('minShape', () => {
     expect(meetsMinShape('tomato', 1, 1)).toBe(true);
   });
 });
+
+describe('asBlock and varieties', () => {
+  const withVariety = (variety: string | undefined) =>
+    plantsOf('lettuce', gridPoints({ x: 6, y: 9 }, 'x', 3, 1, 10)).map((p) => (variety === undefined ? p : { ...p, variety }));
+  it('carries a variety the whole patch shares', () => {
+    expect(asBlock(withVariety('Romaine'))).toMatchObject({ variety: 'Romaine', columns: 3 });
+  });
+  it('has no variety key for a patch without one', () => {
+    expect(asBlock(withVariety(undefined))).not.toHaveProperty('variety');
+  });
+  it('leaves a patch of mixed varieties alone (null), since a grid could not give them back', () => {
+    const mixed = withVariety('Romaine');
+    mixed[1] = { ...mixed[1], variety: 'Butterhead' };
+    expect(asBlock(mixed)).toBeNull();
+    const some = withVariety('Romaine');
+    delete (some[2] as Partial<PlantInstance>).variety;
+    expect(asBlock(some)).toBeNull();
+  });
+});
