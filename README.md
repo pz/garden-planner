@@ -32,8 +32,7 @@ What it does:
   garden's crops with their counts. Click a bed to see just its crops. On any row, ask for more
   (an arrow), fewer (an arrow), or an exact number (type it), or add a crop that isn't planted yet,
   then press Suggest: the suggestion is drawn on the garden (new plants ringed, removals faded) and
-  you choose Apply, Try again or Discard. Today the suggestions come from a simple placeholder; the
-  planting solver is next.
+  you choose Apply, Try again or Discard. The suggestions come from the planting solver.
 - **Plan by asking (in progress).** A planting solver turns a description of what you want
   ("tomatoes, peppers and lettuce, fewer melons") into a proposed set of plantings. It is
   built and tested, and has an experimental viewer (`#/_solver`), but is not yet part of the app's main UI;
