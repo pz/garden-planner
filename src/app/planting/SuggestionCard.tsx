@@ -14,6 +14,7 @@ export function SuggestionCard({
   scopeName,
   suggestion,
   plantsBefore,
+  busy,
   onApply,
   onTryAgain,
   onDiscard,
@@ -22,6 +23,8 @@ export function SuggestionCard({
   scopeName: string | null;
   suggestion: Suggestion;
   plantsBefore: number;
+  /** Another suggestion is being made. */
+  busy?: boolean;
   onApply: () => void;
   onTryAgain: () => void;
   onDiscard: () => void;
@@ -67,8 +70,8 @@ export function SuggestionCard({
         <button type="button" className="btn btn-ghost" onClick={onDiscard} title="Discard (Esc)">
           Discard
         </button>
-        <button type="button" className="btn btn-secondary" onClick={onTryAgain} style={{ flex: 1, justifyContent: 'center' }}>
-          Try again
+        <button type="button" className="btn btn-secondary" onClick={onTryAgain} disabled={busy} style={{ flex: 1, justifyContent: 'center' }}>
+          {busy ? 'Planning…' : 'Try again'}
         </button>
         <button type="button" className="btn btn-primary" onClick={onApply} disabled={nothing} style={{ flex: 1, justifyContent: 'center', opacity: nothing ? 0.5 : 1 }}>
           Apply

@@ -26,7 +26,7 @@ import {
   type AdjustRow,
 } from '../../core/adjust';
 import { summarizeSelection } from '../../core/selectionSummary';
-import { placeholderSuggest } from '../../solver/placeholderSuggest';
+import { solveSuggest } from '../../solver/solveSuggest';
 import { bedFullness, type Suggestion } from '../../solver/suggestion';
 import { formatLength } from '../layoutInteraction';
 import { Compass } from '../components/Compass';
@@ -102,6 +102,8 @@ export function PlantingView() {
   const [requests, setRequests] = useState<Record<string, AdjustRequests>>({});
   /** A suggestion on the canvas, not applied yet. It belongs to the plants it was made from. */
   const [suggestion, setSuggestion] = useState<{ suggestion: Suggestion; bedId: string | null; plants: PlantInstance[] } | null>(null);
+  /** The solver is working: a suggestion takes up to a couple of seconds on a big garden, so the buttons say so. */
+  const [planning, setPlanning] = useState(false);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [cursor, setCursor] = useState<Point | null>(null);
   const [overBed, setOverBed] = useState(false);
@@ -180,11 +182,17 @@ export function PlantingView() {
 
   /** Asks for a suggestion for the rows as they are, and shows it on the canvas. */
   const suggest = (attempt: number) => {
-    const made = placeholderSuggest(plan, { bedId: selectedBedId ?? undefined, wants: wantsOf(rows), attempt });
-    setSuggestion({ suggestion: made, bedId: selectedBedId, plants });
+    const bedId = selectedBedId;
+    const request = { bedId: bedId ?? undefined, wants: wantsOf(rows), attempt };
+    setPlanning(true);
     setSelection([]);
     setMenu(null);
     toSelect();
+    // Let the button show "Planning…" before the solver takes over the thread.
+    setTimeout(() => {
+      setSuggestion({ suggestion: solveSuggest(plan, request), bedId, plants });
+      setPlanning(false);
+    }, 0);
   };
   const applySuggestion = () => {
     if (!suggestion) return;
@@ -204,11 +212,12 @@ export function PlantingView() {
   }, [suggestion, plants]);
   const suggested = useMemo<SuggestedChange | null>(() => {
     if (!suggestion) return null;
-    const adds = suggestion.suggestion.adds.flatMap((a) => {
+    // A plant that moves is drawn twice: faded where it is, and ringed where it will be.
+    const adds = [...suggestion.suggestion.adds, ...suggestion.suggestion.moves].flatMap((a) => {
       const bed = bedsById.get(a.bedId);
       return bed ? [{ cropId: a.cropId, ...bedToGarden(bed, a) }] : [];
     });
-    return { adds, removed: new Set(suggestion.suggestion.removed) };
+    return { adds, removed: new Set([...suggestion.suggestion.removed, ...suggestion.suggestion.moves.map((m) => m.id)]) };
   }, [suggestion, bedsById]);
 
   const moving = drag?.kind === 'move' && drag.moved && !drag.copy ? drag : null;
@@ -783,6 +792,7 @@ export function PlantingView() {
           suggestion={suggestion.suggestion}
           plantsBefore={suggestion.bedId ? suggestion.plants.filter((p) => p.bedId === suggestion.bedId).length : suggestion.plants.length}
           onApply={applySuggestion}
+          busy={planning}
           onTryAgain={() => suggest(suggestion.suggestion.attempt + 1)}
           onDiscard={() => setSuggestion(null)}
         />
@@ -806,6 +816,7 @@ export function PlantingView() {
             const ids = scopePlants.filter((p) => p.cropId === row.cropId).map((p) => p.id);
             if (ids.length) setSelection(ids);
           }}
+          busy={planning}
           onSuggest={() => suggest(0)}
         />
       )}

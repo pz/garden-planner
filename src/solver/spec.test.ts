@@ -59,6 +59,11 @@ describe('parseSpec', () => {
     expect(pathsAndCodes({ mode: 'fill', demands: 'tomato' })).toEqual([['invalid_command', '/demands']]);
   });
 
+  it('takes no demands when something is excluded (a request that only takes plants out)', () => {
+    expect(parseSpec({ mode: 'adjust', exclude: ['tomato'], demands: [] }, plan()).ok).toBe(true);
+    expect(pathsAndCodes({ mode: 'adjust', exclude: [], demands: [] })).toEqual([['invalid_command', '/demands']]);
+  });
+
   it('puts every error message in the API shape, starting with its path', () => {
     for (const e of errorsOf({ mode: 'x', demands: [] })) expect(e.message.startsWith(e.path)).toBe(true);
   });

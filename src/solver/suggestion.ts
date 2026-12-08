@@ -29,11 +29,21 @@ export interface AddedPlant {
   y: number;
 }
 
+/** A plant a suggestion moves (slides its patch), at its new place in its bed's own frame. */
+export interface MovedPlant extends AddedPlant {
+  id: string;
+}
+
+/** A new crop asked for as "more" with nothing planted yet starts at this many plants. */
+export const startCount = (cropId: string): number => (getCrop(cropId).defaultPatch ? 6 : 2);
+
 /** A proposed change to the garden, not yet applied. */
 export interface Suggestion {
   /** Send these with `GardenApi.apply` to apply it. Empty when there is nothing to change. */
   commands: Command[];
   adds: AddedPlant[];
+  /** Plants that stay but move; they keep their ids, so applying is not a remove and an add. */
+  moves: MovedPlant[];
   /** Ids of the plants it would take out. */
   removed: string[];
   rows: DiffRow[];
